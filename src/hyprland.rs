@@ -25,7 +25,8 @@ pub struct Client {
 
 #[derive(Deserialize)]
 pub struct Workspace {
-    id: i32,
+    id: Option<i32>,
+    address: Option<String>,
 }
 
 /// Helper to communicate with Hyprland Socket instead of spawning processes
@@ -60,7 +61,10 @@ pub fn get_clients() -> Option<Vec<Client>> {
 pub fn workspace_state(workspace: &Workspace, clients: &[Client]) -> (bool, bool) {
     let mut on_ws = clients
         .iter()
-        .filter(|c| c.workspace.id == workspace.id)
+        .filter(|c| {
+            c.workspace.address.as_ref().is_some_and(|add| Some(add) == workspace.address.as_ref()) ||
+            c.workspace.id.as_ref().is_some_and(|id| Some(id) == workspace.id.as_ref())
+        })
         .peekable();
 
     let has_windows = on_ws.peek().is_some();
