@@ -11,6 +11,7 @@ A lightweight utility that automatically shows and hides Waybar in Hyprland base
 - Supports multiple Waybar instances, including several bars on the same monitor (one at the top and one at the bottom, for example).
 - Reads each bar's `position` straight from its Waybar config, so every instance uses the correct edge with no extra setup.
 - Optional "always hidden" mode, which only shows a bar when the cursor is at its edge.
+- Optional visible timer, which keeps a bar visible for a configurable amount of time after hovering.
 - Works out of the box with no additional dependencies.
 
 ## Installation
@@ -80,7 +81,17 @@ waybar_auto_hide --always-hidden
 ```
 exec-once = $HOME/.config/hypr/scripts/waybar_auto_hide --always-hidden &
 ```
- 
+
+### Hide Bar Timeout
+
+When the bar becomes visible, you can keep it visible for some time in milliseconds before it hides:
+
+```bash
+waybar_auto_hide --hide-timeout 3000
+```
+
+This keeps the bar visible for 3 seconds after you stop hovering your cursor over it.
+
 ### Bar Position
  
 There's no option to set this. Each bar's edge is read from the `position` field of its own Waybar config, which is what makes per-instance positions possible — a top bar and a bottom bar on the same monitor each respond to their own edge.
