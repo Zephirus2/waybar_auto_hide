@@ -41,7 +41,7 @@ A lightweight utility that automatically shows and hides Waybar in Hyprland base
              
    Visibility is controlled through **SIGUSR1** and **SIGUSR2**. Waybar's defaults are `toggle` for SIGUSR1 and `reload` for SIGUSR2, which don't work here: Waybar can't report its own state, so `toggle` drifts out of sync, and `reload` restarts the bar on every show, causing flicker and unnecessary I/O.
  
-    Waybar Auto-Hide reads your config at startup and checks these values. If they're missing or wrong, it will craash and send a notification.
+    Waybar Auto-Hide reads your config at startup and checks these values. If they're missing or wrong, it will crash and send a notification.
 
 4. **Add to your Hyprland config** (`~/.config/hypr/hyprland.conf`):
    ```bash
