@@ -3,6 +3,7 @@ use serde::Deserialize;
 use std::{
     collections::HashMap,
     sync::mpsc::{self},
+    time::{Instant},
 };
 
 use crate::{
@@ -92,16 +93,29 @@ fn update(
     instance.fullscreen = has_fullscreen;
     instance.windows = has_windows;
 
+    let hide_timeout = match instance.last_visible_time {
+        None => true,
+        Some(t) => args.hide_timeout < Instant::now().duration_since(t).as_millis(),
+    };
+
     let current_visible = if instance.fullscreen {
         false
     } else if args.always_hidden {
-        instance.cursor_edge
+        instance.cursor_edge || !hide_timeout
     } else {
-        instance.cursor_edge || !instance.windows
+        instance.cursor_edge || !instance.windows || !hide_timeout
     };
+    
+    // Check if we are hovering over the bar and update the time.
+    if instance.cursor_edge {
+        instance.last_visible_time = Some(Instant::now());
+    }
 
     if current_visible != instance.visible {
         set_waybar_visible(instance.process.pid, current_visible);
+        if current_visible {
+            instance.last_visible_time = Some(Instant::now());
+        }
         instance.visible = current_visible;
     }
 }
@@ -121,6 +135,8 @@ struct WaybarInstance {
     pub windows: bool,
     // Does the current workspace contains windows in fullscreen
     pub fullscreen: bool,
+    // Time when the bar was last visible
+    pub last_visible_time: Option<Instant>,
 }
 
 impl WaybarInstance {
@@ -131,6 +147,7 @@ impl WaybarInstance {
             windows: false,
             fullscreen: false,
             visible: true,
+            last_visible_time: None,
         }
     }
 }
@@ -182,6 +199,10 @@ struct Args {
     /// If set, the bar will always hide when the cursor is not at the top
     #[arg(long)]
     always_hidden: bool,
+
+    /// Time in milliseconds the bar will remain on the screen after being shown.
+    #[arg(long, default_value="0")]
+    hide_timeout: u128,
 
     /// Deprecated and ignored: the side is now read from each waybar config's `position`.
     #[arg(long, hide = true)]
