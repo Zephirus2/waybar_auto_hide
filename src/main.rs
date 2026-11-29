@@ -105,6 +105,11 @@ fn update(
     } else {
         instance.cursor_edge || !instance.windows || !hide_timeout
     };
+    
+    // Check if we are hovering over the bar and update the time.
+    if instance.cursor_edge {
+        instance.last_visible_time = Some(Instant::now());
+    }
 
     if current_visible != instance.visible {
         set_waybar_visible(instance.process.pid, current_visible);
